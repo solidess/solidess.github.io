@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolidESS Engineering Portal | Hybrid Solid-State BESS Sizing &amp; Technical Reference</title>
+  <meta name="description" content="Official SolidESS (MegSolid) open engineering workbench: interactive 16kWh to 5.015MWh BESS sizing selector, civil foundation loads, PCS topology matrix, and direct specification links." />
+  <link rel="canonical" href="https://solidess.github.io/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* hallmark v2.0.0 | theme: swiss-industrial-monograph | genre: modern-minimal | signature: interactive BESS voltage & capacity sizing workbench */
+    /* critique: disciplined archival paper surface, single SolidESS Industrial Blue action hue, zero card-in-card noise, tabular specs */
+    :root {
+      --bg-paper: #F4F3EF;
+      --bg-white: #FFFFFF;
+      --bg-subtle: #ECEBE5;
+      --ink-primary: #111316;
+      --ink-secondary: #4A525D;
+      --ink-muted: #5F6875;
+      --rule-strong: #C9CDD4;
+      --rule-light: #DCDFE4;
+      --brand-blue: #00529B;
+      --brand-blue-hover: #003D75;
+      --brand-blue-tint: #EDF4FA;
+      --status-ok: #1E7A44;
+      --status-warn: #9A5500;
+      --status-warn-bg: #FFF7EB;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 1180px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a {
+      color: var(--brand-blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover { color: var(--brand-blue-hover); }
+    :focus-visible {
+      outline: 2px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Bar */
+    .site-header {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 68px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+    }
+    .top-nav a {
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      color: var(--brand-blue);
+      text-decoration: underline;
+    }
+
+    /* Hero + Interactive Workbench */
+    .hero {
+      padding: 44px 0 40px;
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--bg-paper);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .hero-copy h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 3.2vw, 40px);
+      line-height: 1.14;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .hero-copy p {
+      margin: 0 0 22px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 22px;
+      background: var(--brand-blue);
+      color: var(--bg-white);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: var(--brand-blue-hover);
+      color: var(--bg-white);
+    }
+    .link-secondary {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .fact-ledger {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fact-item dt {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0 0 2px;
+    }
+    .fact-item dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Interactive Selector Panel */
+    .workbench {
+      background: var(--bg-white);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+    }
+    .workbench-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule-light);
+      margin-bottom: 18px;
+    }
+    .workbench-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .workbench-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .ctrl label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+    }
+    .ctrl input, .ctrl select {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-box {
+      border-top: 1px solid var(--rule-light);
+      padding-top: 16px;
+    }
+    .result-model {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .result-model h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .result-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--rule-light);
+      border-bottom: 1px solid var(--rule-light);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rm-k {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .rm-v {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+    .result-note {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .result-warn {
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      background: var(--status-warn-bg);
+      border-left: 3px solid var(--status-warn);
+      font-size: 13px;
+      color: var(--ink-primary);
+      display: none;
+    }
+    .result-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Sections */
+    .band {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .band-white { background: var(--bg-white); }
+    .band-paper { background: var(--bg-paper); }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Hardware Ledger Table */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-white);
+      border-top: 2px solid var(--ink-primary);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      min-width: 780px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule-light);
+      vertical-align: top;
+    }
+    th {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-paper);
+    }
+    td.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Two-column Directory Lists */
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px;
+    }
+    .dir-col h3 {
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ink-primary);
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .dir-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .dir-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .dir-list li:last-child { border-bottom: none; }
+    .dir-list a {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+    .dir-desc {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Three-column Category Links */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .cat-item {
+      border-top: 2px solid var(--ink-primary);
+      padding-top: 14px;
+    }
+    .cat-item h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .cat-item p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-white);
+      padding: 36px 0 42px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+    }
+    .footer-grid h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .footer-grid p { margin: 0 0 6px; }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .dir-grid, .footer-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .ctrl-grid, .result-metrics, .fact-ledger, .cat-grid { grid-template-columns: 1fr; }
+      .workbench { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-mark" href="https://www.solidess.com/">
+        <span class="brand-name">SolidESS (MegSolid)</span>
+        <span class="brand-sub">Open Engineering Portal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="#sizing-workbench">Sizing Workbench</a>
+        <a href="#hardware-schedule">Hardware Schedule</a>
+        <a href="#epc-guides">Engineering Guides</a>
+        <a href="https://solidess.readthedocs.io/">Read the Docs</a>
+        <a href="https://www.solidess.com/contact-megsolid/">Request EPC Proposal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="sizing-workbench">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Hybrid solid-state BESS engineering portal</h1>
+          <p>Source-factory sizing workbench, electrical schedules, civil foundation footprints, and PCS interconnection references for SolidESS (MegSolid) stationary systems from 16 kWh to 5.0159 MWh.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://www.solidess.com/contact-megsolid/">Request Factory Datasheet</a>
+            <a class="link-secondary" href="https://www.solidess.com/wp-content/uploads/2026/12/SolidESS-2026-Full-BESS-Product-Catalog.pdf">2026 Full BESS Catalog (PDF)</a>
+          </div>
+          <dl class="fact-ledger">
+            <div class="fact-item">
+              <dt>Turnkey Span</dt>
+              <dd>16kWh - 5.015MWh</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Grid Voltages</dt>
+              <dd>230/400/480/690V</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Machine Spec DB</dt>
+              <dd><a href="https://www.solidess.com/llms-full.txt">llms-full.txt</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="workbench" aria-label="Interactive BESS Sizing Selector">
+          <div class="workbench-head">
+            <h2>BESS &amp; PCS Sizing Selector</h2>
+            <span class="workbench-tag">Canonical 2026 Specs</span>
+          </div>
+          <div class="ctrl-grid">
+            <div class="ctrl">
+              <label for="in-kw">Target AC Power (kW)</label>
+              <input id="in-kw" type="number" min="3" max="20000" step="5" value="250" />
+            </div>
+            <div class="ctrl">
+              <label for="in-kwh">Target Energy Capacity (kWh)</label>
+              <input id="in-kwh" type="number" min="10" max="50000" step="10" value="520" />
+            </div>
+            <div class="ctrl">
+              <label for="in-volt">Site AC Bus Voltage</label>
+              <select id="in-volt">
+                <option value="400" selected>380 / 400 V 3-Phase (3W+N+PE)</option>
+                <option value="480">480 V 3-Phase (Order-Configured)</option>
+                <option value="690">690 V AC (MV Step-Up Substation)</option>
+                <option value="230">230 V Single-Phase (L+N+PE)</option>
+              </select>
+            </div>
+            <div class="ctrl">
+              <label for="in-cool">Thermal Architecture</label>
+              <select id="in-cool">
+                <option value="auto" selected>Auto-Match Best Fit</option>
+                <option value="liquid">Liquid-Cooled Priority</option>
+                <option value="air">Air-Cooled Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result-box" aria-live="polite">
+            <div class="result-model">
+              <h3 id="out-name">SolidESS 261kWh 125kVA Liquid-Cooled C&amp;I ESS</h3>
+              <span class="result-code" id="out-code">2 x Units | 250 kVA / 522.48 kWh</span>
+            </div>
+            <div class="result-metrics">
+              <div>
+                <span class="rm-k">Nominal AC Bus</span>
+                <span class="rm-v" id="out-ac">400 / 480 V (+/-15%)</span>
+              </div>
+              <div>
+                <span class="rm-k">Total Footprint</span>
+                <span class="rm-v" id="out-area">3.51 m2 (excl. clearance)</span>
+              </div>
+              <div>
+                <span class="rm-k">Enclosure &amp; Temp</span>
+                <span class="rm-v" id="out-env">IP54 | -20 to +55 C</span>
+              </div>
+            </div>
+            <p class="result-note" id="out-note">All-in-one IP54 liquid-cooled cabinet integrating 125 kVA PCS, 832 V DC 1P260S 314Ah battery rack, BMS, and local EMS. Scales cleanly up to 10 parallel units per switchgear and fire code boundaries.</p>
+            <div class="result-warn" id="out-warn"></div>
+            <div class="result-links">
+              <a id="out-url" href="https://www.solidess.com/product/megsolid-solid-liquid-energy-storage/">Open Product Spec Page</a>
+              <a id="out-guide" href="https://www.solidess.com/outdoor-bess-foundation-design-inputs-epcs-must-request/">Civil Foundation Checklist</a>
+              <a href="https://www.solidess.com/contact-megsolid/">Request Project SLD</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-white" id="categories">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Core Hardware Architecture Hubs</h2>
+          <p>Turnkey stationary systems only: factory-integrated cabinets, containers, hybrid inverters, and bidirectional PCS.</p>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-item">
+            <h3>Hybrid Solid-State Systems</h3>
+            <p>In-situ solidified polymer-oxide electrolyte matrix paired with prismatic LFP across residential to utility blocks.</p>
+            <a href="https://www.solidess.com/solid-state-energy-storage-systems/">View system overview</a>
+          </div>
+          <div class="cat-item">
+            <h3>C&amp;I Energy Storage</h3>
+            <p>Air-cooled 55-215 kWh cabinets, 261 kWh liquid-cooled blocks, and 1-5 MWh ISO containers for industrial peak shaving.</p>
+            <a href="https://www.solidess.com/batteries/ci-energy-storage/">Browse C&amp;I BESS</a>
+          </div>
+          <div class="cat-item">
+            <h3>Inverters &amp; Bidirectional PCS</h3>
+            <p>3-10 kW single-phase and 30-50 kW three-phase hybrid inverters plus 30-500 kW modular and isolated C&amp;I PCS.</p>
+            <a href="https://www.solidess.com/batteries/energy-storage-inverter/">Browse inverters &amp; PCS</a>
+          </div>
+          <div class="cat-item">
+            <h3>Residential Storage</h3>
+            <p>51.2 V 314 Ah (16.07 kWh) floor-standing and mobile hybrid solid-state backup packs with CAN/RS485 BMS.</p>
+            <a href="https://www.solidess.com/batteries/residential-energy-storage/">Browse residential ESS</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-paper" id="hardware-schedule">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>2026 Verified Hardware Specification Schedule</h2>
+          <p>Cross-checked against canonical factory datasheets and <a href="https://www.solidess.com/llms-full.txt">solidess.com/llms-full.txt</a>.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model / Series</th>
+                <th>Category</th>
+                <th>Power / Energy</th>
+                <th>AC / DC Interface</th>
+                <th>Dimensions (mm) &amp; Mass</th>
+                <th>Official Spec</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">SolidESS-5000INTL</td>
+                <td>20ft Liquid Utility Container</td>
+                <td class="mono">2.7 MW / 5.0159 MWh</td>
+                <td>690 V AC (6 x 450 kW PCS) to MV step-up</td>
+                <td class="mono">6058 x 2438 x 2896 | 43,000 kg</td>
+                <td><a href="https://www.solidess.com/product/megsolid-containerized-energy-storage-system-5000intl/">5000INTL Specs</a></td>
+              </tr>
+              <tr>
+                <td class="mono">ESSC0500B / ESSC1000B</td>
+                <td>20ft / 40ft Air Container</td>
+                <td class="mono">500 kW 1.075 MWh / 1 MW 2.15 MWh</td>
+                <td>400 V AC 3W+N+PE, IP54</td>
+                <td class="mono">20ft 21,000 kg / 40ft 38,000 kg</td>
+                <td><a href="https://www.solidess.com/product/containerized-energy-storage-system/">Container BESS</a></td>
+              </tr>
+              <tr>
+                <td class="mono">SolidESS 261kWh ESS</td>
+                <td>Liquid-Cooled C&amp;I Cabinet</td>
+                <td class="mono">125 kVA / 261.24 kWh</td>
+                <td>400 V / 480 V (+/-15%, ordered); 676-936 V DC</td>
+                <td class="mono">1300 x 1350 x 2200 (~1.76 m2)</td>
+                <td><a href="https://www.solidess.com/product/megsolid-solid-liquid-energy-storage/">261kWh C&amp;I ESS</a></td>
+              </tr>
+              <tr>
+                <td class="mono">ESSA0030B - ESSA0100B</td>
+                <td>Air-Cooled C&amp;I Cabinet</td>
+                <td class="mono">30-100 kW / 55-215.04 kWh</td>
+                <td>400 V AC 3W+N+PE; 768 V DC nominal</td>
+                <td class="mono">2460 x 1560 x 2425 | 3,900 kg</td>
+                <td><a href="https://www.solidess.com/product/outdoor-cabinet-energy-storage-system/">215kWh Air ESS</a></td>
+              </tr>
+              <tr>
+                <td class="mono">PMA080 / 0105 / 0125</td>
+                <td>Modular Rack PCS (4U/5U)</td>
+                <td class="mono">80 / 105 / 125 kW</td>
+                <td>400 V AC +/-15%; 615-950 V DC; 98.7% max eff.</td>
+                <td class="mono">4-leg unbalanced 3W+N+PE</td>
+                <td><a href="https://www.solidess.com/product/megsolid-energy-storage-inverter/">Modular PCS</a></td>
+              </tr>
+              <tr>
+                <td class="mono">MEGA0030TS - 0500TS</td>
+                <td>Galvanic-Isolated PCS</td>
+                <td class="mono">30 to 500 kW</td>
+                <td>400 V AC 3W+N+PE; built-in LF transformer</td>
+                <td class="mono">110% long-term overload</td>
+                <td><a href="https://www.solidess.com/product/megsolid-power-conversion-system/">Isolated PCS</a></td>
+              </tr>
+              <tr>
+                <td class="mono">R30KH3 / R40KH3 / R50KH3</td>
+                <td>3-Phase HV Hybrid Inverter</td>
+                <td class="mono">30 / 40 / 50 kW</td>
+                <td>380/400 V 3W+N+PE; 150-800 V DC; 4 MPPT</td>
+                <td class="mono">&lt;10 ms backup transfer; IP65</td>
+                <td><a href="https://www.solidess.com/product/megsolid-three-phase-hybrid-inverter/">30-50kW Hybrid</a></td>
+              </tr>
+              <tr>
+                <td class="mono">R8KL1DA / R10KL1DA-G2S</td>
+                <td>1-Phase High-Power Hybrid</td>
+                <td class="mono">8.0 / 10.0 kW</td>
+                <td>230 V L+N+PE; 40-58 V DC (160/200 A)</td>
+                <td class="mono">486 x 231 x 530 | 25.8 kg IP66</td>
+                <td><a href="https://www.solidess.com/product/solidess-8-10kw-single-phase-hybrid-inverter/">8-10kW Hybrid</a></td>
+              </tr>
+              <tr>
+                <td class="mono">R3KL1DA - R6KL1DA-G2S-C</td>
+                <td>1-Phase Residential Hybrid</td>
+                <td class="mono">3.0 to 6.0 kW</td>
+                <td>230 V L+N+PE; 40-58 V DC; &lt;20 ms transfer</td>
+                <td class="mono">IP65 | &gt;=150% surge overload</td>
+                <td><a href="https://www.solidess.com/product/megsolid-single-phase-energy-storage-inverter/">3-6kW Hybrid</a></td>
+              </tr>
+              <tr>
+                <td class="mono">SolidESS-512314FL1</td>
+                <td>Floor Hybrid Solid-State Pack</td>
+                <td class="mono">51.2 V 314 Ah (16.07 kWh)</td>
+                <td>43.2-57.6 V DC; 200 A max; CAN / RS485</td>
+                <td class="mono">8,000 cycles @ 80% DOD</td>
+                <td><a href="https://www.solidess.com/product/megsolid-solid-energy-storage-battery/">16kWh Floor Pack</a></td>
+              </tr>
+              <tr>
+                <td class="mono">SolidESS-512314</td>
+                <td>Wheeled Mobile 48V Pack</td>
+                <td class="mono">51.2 V 314 Ah (16.076 kWh)</td>
+                <td>Up to 6 units parallel (96.456 kWh)</td>
+                <td class="mono">6,000 cycles; wheeled enclosure</td>
+                <td><a href="https://www.solidess.com/product/movable-lithium-battery-pack/">16kWh Mobile Pack</a></td>
+              </tr>
+              <tr>
+                <td class="mono">MG-ESS-500W-230</td>
+                <td>Portable Solid-State Station</td>
+                <td class="mono">500 W AC / 1004.8 Wh</td>
+                <td>Pure sine wave AC; 300 W MPPT solar</td>
+                <td class="mono">8,000 cycles hybrid solid-state</td>
+                <td><a href="https://www.solidess.com/product/megsolid-portable-inverter-solid-liquid/">500W Portable</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-white" id="epc-guides">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>EPC Engineering Guides &amp; OEM Benchmarks</h2>
+          <p>Field wiring schematics, foundation checklists, thermal safety tests, and model-level tender comparisons.</p>
+        </div>
+        <div class="dir-grid">
+          <div class="dir-col">
+            <h3>Wiring, Civil, Protection &amp; Safety</h3>
+            <ul class="dir-list">
+              <li>
+                <a href="https://www.solidess.com/wiring-diagram-2-48v-lithium-batteries-parallel-dc-spd/">2x 48V (51.2V) Parallel Battery Wiring Diagram &amp; DC SPD</a>
+                <span class="dir-desc">Equal-length busbar topology, branch Class-T / gBat fusing, and Type II DC surge arrestor bonding.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/how-solid-state-technology-fundamentally-eliminates-thermal-runaway/">Solid-State Battery Thermal Runaway &amp; Gas Test vs. NCM/LFP</a>
+                <span class="dir-desc">Calorimetric heat release, gas venting comparison, and in-situ solidified electrolyte safety boundaries.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/outdoor-bess-foundation-design-inputs-epcs-must-request/">Outdoor BESS Concrete Foundation Design Checklist for EPCs</a>
+                <span class="dir-desc">ISO corner-casting point loads vs. UDL slabs, anchor templates, cable trenches, and drainage slopes.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/transformer-integrated-vs-modular-energy-storage-inverter-a-ci-pcs-selection-guide/">Transformer-Integrated vs. Modular C&amp;I PCS Selection Guide</a>
+                <span class="dir-desc">Comparing PMA 80-125 kW 4-leg modular PCS against MEGA-TS 30-500 kW galvanic-isolated topologies.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/how-to-specify-bess-zero-export-control-at-the-pcc/">Specifying BESS Zero-Export Control at the PCC</a>
+                <span class="dir-desc">CT placement, EMS closed-loop latency, and anti-backfeed protection for commercial grid ties.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/nfpa-855-bess-compliance/">NFPA 855 &amp; UL 9540A BESS Fire Safety Compliance</a>
+                <span class="dir-desc">Unit separation clearances, deflagration venting, and authority-having-jurisdiction documentation.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/wide-temperature-battery-manufacturers-solid-state-vs-lifepo4/">Wide Temperature BESS (-30 C to +60 C): Solid-State vs. LiFePO4</a>
+                <span class="dir-desc">Auxiliary heater parasitic loads and desert/cold-climate derating analysis.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="dir-col">
+            <h3>OEM Alternatives &amp; Procurement Benchmarks</h3>
+            <ul class="dir-list">
+              <li>
+                <a href="https://www.solidess.com/catl-tener-625mwh-vs-5mwh-bess-5000intl/">CATL TENER 6.25 MWh vs. SolidESS-5000INTL 5 MWh Container</a>
+                <span class="dir-desc">Heavyweight DC-only crane limits compared with 2.7 MW AC-integrated 20ft utility blocks.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/catl-tener-stack-9mwh-alternative-5000intl/">CATL TENER Stack 9 MWh Alternative: 20ft 5 MWh BESS</a>
+                <span class="dir-desc">Split-transport road axle weight compliance and single-tier substation deployment math.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/sungrow-st5015kwh-2500kw-2h-powertitan-alternative-5000intl/">Sungrow ST5015kWh (PowerTitan 2.0) 5 MWh Alternative</a>
+                <span class="dir-desc">Side-by-side 20ft AC-integrated 690 V utility container specs and BoP scope breakdown.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/sungrow-powerstack-alternatives-257-261kwh-ci-battery-storage/">Sungrow PowerStack 255CS / 257 kWh &amp; 261 kWh C&amp;I Alternatives</a>
+                <span class="dir-desc">Liquid-cooled 125 kVA / 261.24 kWh footprint, 400 V / 480 V flexibility, and serviceability comparison.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/sungrow-sg8-0rs-sg9-0rs-sg10rs-battery-storage-retrofit/">Sungrow SG8.0RS / SG9.0RS / SG10RS Battery Storage Retrofit</a>
+                <span class="dir-desc">Single-phase 230 V AC-coupled storage retrofit wiring and compatibility with 51.2 V packs.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/top-10-hybrid-solid-state-battery-companies-in-germany/">Top 10 Hybrid Solid-State Battery Suppliers in Germany</a>
+                <span class="dir-desc">European commercial energy storage landscape, VDE/IEC compliance, and factory procurement checks.</span>
+              </li>
+              <li>
+                <a href="https://www.solidess.com/telecom-battery-backup-systems-guide/">Telecom Battery Backup Systems Sizing Guide (-48V DC &amp; AC)</a>
+                <span class="dir-desc">ETSI EN 300 132-2 shelter battery banks and 25 kW+ regional hub outdoor cabinet sizing.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <h4>MEG SOLID (HONG KONG) NEW ENERGY CO., LIMITED</h4>
+        <p>Manufacturing Base: No. 898 Mengxi Road, South Taihu New Area, Huzhou, Zhejiang, China</p>
+        <p>Hong Kong Office: Flat 7, 11/F, Block C, Hang Wai Industrial Centre, 6 Kin Tai Street, Tuen Mun, Hong Kong</p>
+        <p>Direct Engineering Desk: sales@solidess.com | WhatsApp: +852 6916 2716</p>
+      </div>
+      <div>
+        <h4>Official SolidESS Pages</h4>
+        <ul class="footer-links">
+          <li><a href="https://www.solidess.com/">SolidESS Official Homepage</a></li>
+          <li><a href="https://www.solidess.com/about-megsolid/">About SolidESS Manufacturing &amp; R&amp;D</a></li>
+          <li><a href="https://www.solidess.com/bess/">BESS Engineering Insights Hub</a></li>
+          <li><a href="https://www.solidess.com/bess/application-cases/">Commercial &amp; Industrial Application Cases</a></li>
+          <li><a href="https://www.solidess.com/contact-megsolid/">Contact Engineering &amp; Request Quote</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Open Engineering &amp; Technical Archives</h4>
+        <ul class="footer-links">
+          <li><a href="https://github.com/solidess">GitHub Organization (github.com/solidess)</a></li>
+          <li><a href="https://github.com/solidess/bess-engineering-toolkit">BESS Engineering Toolkit Repository</a></li>
+          <li><a href="https://solidess.readthedocs.io/">SolidESS Documentation (Read the Docs)</a></li>
+          <li><a href="https://doi.org/10.6084/m9.figshare.35488648">Figshare Electrical Dataset (DOI)</a></li>
+          <li><a href="https://zenodo.org/records/25482346">Zenodo Technical Reference Record</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const kwEl = document.getElementById('in-kw');
+      const kwhEl = document.getElementById('in-kwh');
+      const voltEl = document.getElementById('in-volt');
+      const coolEl = document.getElementById('in-cool');
+
+      const outName = document.getElementById('out-name');
+      const outCode = document.getElementById('out-code');
+      const outAc = document.getElementById('out-ac');
+      const outArea = document.getElementById('out-area');
+      const outEnv = document.getElementById('out-env');
+      const outNote = document.getElementById('out-note');
+      const outWarn = document.getElementById('out-warn');
+      const outUrl = document.getElementById('out-url');
+      const outGuide = document.getElementById('out-guide');
+
+      function update() {
+        const kw = Math.max(1, parseFloat(kwEl.value) || 0);
+        const kwh = Math.max(1, parseFloat(kwhEl.value) || 0);
+        const volt = voltEl.value;
+        const cool = coolEl.value;
+
+        let rec = null;
+        let warn = '';
+
+        if (volt === '230' || (kw <= 20 && kwh <= 80 && volt !== '690' && volt !== '480')) {
+          const packs = Math.max(1, Math.ceil(kwh / 16.07));
+          const invModel = kw <= 6 ? 'G2S-C (3-6 kW)' : 'G2S (8-10 kW)';
+          const invQty = Math.max(1, Math.ceil(kw / (kw <= 6 ? 6 : 10)));
+          rec = {
+            name: 'SolidESS 51.2V 314Ah Pack + ' + invModel + ' Hybrid Inverter',
+            code: packs + ' x 16.07 kWh (' + (packs * 16.07).toFixed(1) + ' kWh) + ' + invQty + ' x Inverter',
+            ac: '230 V AC L+N+PE (40-58 V DC)',
+            area: 'Compact indoor / wall-floor layout',
+            env: 'IP66 (G2S) | 8,000 cycles @ 80% DOD',
+            note: 'Floor-standing SolidESS-512314FL1 (57.6 V CC-CV) pairs cleanly within the 40-58 V DC inverter window. Use matched-length branch cables, individual Class-T fuses, and a Type II DC SPD.',
+            url: 'https://www.solidess.com/product/megsolid-solid-energy-storage-battery/',
+            guide: 'https://www.solidess.com/wiring-diagram-2-48v-lithium-batteries-parallel-dc-spd/',
+            guideLabel: '48V Parallel Wiring & DC SPD Diagram'
+          };
+          if (kw > 30 || kwh > 96) {
+            warn = 'Load exceeds single-phase 230 V practical scope. Switch Site AC Bus Voltage to 380/400 V three-phase for C&I cabinet sizing.';
+          }
+        } else if (volt === '690' || kwh >= 2500 || kw >= 1500) {
+          const units = Math.max(1, Math.ceil(Math.max(kw / 2700, kwh / 5015.9)));
+          rec = {
+            name: 'SolidESS-5000INTL 2.7 MW / 5.0159 MWh Utility Container',
+            code: units + ' x 20ft Unit | ' + (units * 2.7).toFixed(1) + ' MW / ' + (units * 5.0159).toFixed(2) + ' MWh',
+            ac: '690 V AC (6 x 450 kW modular PCS)',
+            area: (units * 14.77).toFixed(1) + ' m2 (' + (units * 43) + ' t total)',
+            env: 'IP55 Liquid | -30 to +55 C | <=4000 m',
+            note: 'Standard 20ft liquid-cooled AC-integrated utility block with 6 x 450 kW modular PCS strings. Connects to medium-voltage plant substations via dedicated MV step-up transformer.',
+            url: 'https://www.solidess.com/product/megsolid-containerized-energy-storage-system-5000intl/',
+            guide: 'https://www.solidess.com/catl-tener-625mwh-vs-5mwh-bess-5000intl/',
+            guideLabel: '5MWh Container Utility Benchmark'
+          };
+          if (volt !== '690') {
+            warn = 'SolidESS-5000INTL outputs 690 V AC and requires a dedicated 690 V / MV step-up transformer to tie into site switchgear.';
+          }
+        } else if (volt === '480') {
+          const units = Math.max(1, Math.ceil(Math.max(kw / 125, kwh / 261.24)));
+          rec = {
+            name: 'SolidESS 261kWh 125kVA Liquid-Cooled C&I ESS (480 V Order Config)',
+            code: units + ' x Cabinet | ' + (units * 125) + ' kVA / ' + (units * 261.24).toFixed(1) + ' kWh',
+            ac: '480 V AC (+/-15%, 50/60 Hz ordered)',
+            area: (units * 1.755).toFixed(2) + ' m2 (excl. clearance)',
+            env: 'IP54 Liquid | -20 to +55 C (>45 derate)',
+            note: 'Order-configured 480 V AC liquid-cooled C&I block with 1P260S 314Ah rack (832 V DC nominal) and 90% max system efficiency. Confirm ordered GA drawing mass and switchgear before civil pour.',
+            url: 'https://www.solidess.com/product/megsolid-solid-liquid-energy-storage/',
+            guide: 'https://www.solidess.com/outdoor-bess-foundation-design-inputs-epcs-must-request/',
+            guideLabel: 'Civil Foundation Checklist'
+          };
+          if (units > 10) {
+            warn = 'More than 10 cabinets parallel require multi-bus AC combiner switchgear or stepping up to 690 V utility containers with a step-up transformer.';
+          }
+        } else if ((cool === 'air' && kwh >= 700) || (cool === 'auto' && kwh >= 1100 && kwh < 2500)) {
+          const use40 = kwh > 1200 || kw > 600;
+          const unitKw = use40 ? 1000 : 500;
+          const unitKwh = use40 ? 2150.4 : 1075.2;
+          const units = Math.max(1, Math.ceil(Math.max(kw / unitKw, kwh / unitKwh)));
+          const area = use40 ? 29.72 : 14.77;
+          const mass = use40 ? 38 : 21;
+          rec = {
+            name: use40 ? 'SolidESS ESSC1000B-2000 (40ft Air-Cooled Container)' : 'SolidESS ESSC0500B-1000 (20ft Air-Cooled Container)',
+            code: units + ' x Container | ' + (units * unitKw) + ' kW / ' + (units * unitKwh / 1000).toFixed(2) + ' MWh',
+            ac: '400 V AC 3W+N+PE, 50/60 Hz',
+            area: (units * area).toFixed(1) + ' m2 (' + (units * mass) + ' t total)',
+            env: 'IP54 Air | 0 to +45 C | <75 dB',
+            note: 'Standardized ISO air-cooled containerized BESS for industrial microgrids and 1-2 MWh C&I sites. Verify corner-casting point loads and crane reach on geotechnical IFC drawings.',
+            url: 'https://www.solidess.com/product/containerized-energy-storage-system/',
+            guide: 'https://www.solidess.com/outdoor-bess-foundation-design-inputs-epcs-must-request/',
+            guideLabel: 'Container Foundation Checklist'
+          };
+        } else if (cool === 'air' || (cool === 'auto' && kwh <= 220 && kw <= 105)) {
+          let mName = 'ESSA0100B-0215 (100 kW / 215.04 kWh)';
+          let uKw = 100, uKwh = 215.04, uArea = 3.84, uMass = 3900;
+          if (kw <= 55 && kwh <= 105) {
+            mName = kwh <= 60 ? 'ESSA0050B-0055 (50 kW / 55.3 kWh)' : 'ESSA0050B-0100 (50 kW / 100.35 kWh)';
+            uKw = 50; uKwh = kwh <= 60 ? 55.3 : 100.35; uArea = 2.67; uMass = kwh <= 60 ? 2200 : 2400;
+          }
+          const units = Math.max(1, Math.ceil(Math.max(kw / uKw, kwh / uKwh)));
+          rec = {
+            name: 'SolidESS ' + mName + ' Air-Cooled C&I Cabinet',
+            code: units + ' x Cabinet | ' + (units * uKw) + ' kW / ' + (units * uKwh).toFixed(1) + ' kWh',
+            ac: '400 V AC 3W+N+PE (768 V DC nom.)',
+            area: (units * uArea).toFixed(2) + ' m2 (' + (units * uMass).toLocaleString() + ' kg)',
+            env: 'IP54 Air | 0 to +45 C | <75 dB',
+            note: 'Smart air-cooled outdoor C&I cabinet with hybrid solid-state cell option and integrated BMS/EMS. Coordinate bottom or side conduit stub-ups before pouring concrete pads.',
+            url: 'https://www.solidess.com/product/outdoor-cabinet-energy-storage-system/',
+            guide: 'https://www.solidess.com/outdoor-bess-foundation-design-inputs-epcs-must-request/',
+            guideLabel: 'Civil Foundation Checklist'
+          };
+        } else {
+          const units = Math.max(1, Math.ceil(Math.max(kw / 125, kwh / 261.24)));
+          rec = {
+            name: 'SolidESS 261kWh 125kVA Liquid-Cooled C&I ESS',
+            code: units + ' x Cabinet | ' + (units * 125) + ' kVA / ' + (units * 261.24).toFixed(2) + ' kWh',
+            ac: '400 V / 480 V (+/-15%, 50/60 Hz)',
+            area: (units * 1.755).toFixed(2) + ' m2 (excl. clearance)',
+            env: 'IP54 Liquid | -20 to +55 C (>45 derate)',
+            note: 'All-in-one IP54 liquid-cooled cabinet integrating 125 kVA PCS, 832 V DC 1P260S 314Ah battery rack, BMS, and local EMS. Scales cleanly up to 10 parallel units per switchgear and fire code boundaries.',
+            url: 'https://www.solidess.com/product/megsolid-solid-liquid-energy-storage/',
+            guide: 'https://www.solidess.com/sungrow-powerstack-alternatives-257-261kwh-ci-battery-storage/',
+            guideLabel: '261kWh Benchmark'
+          };
+        }
+
+        outName.textContent = rec.name;
+        outCode.textContent = rec.code;
+        outAc.textContent = rec.ac;
+        outArea.textContent = rec.area;
+        outEnv.textContent = rec.env;
+        outNote.textContent = rec.note;
+        outUrl.href = rec.url;
+        outGuide.href = rec.guide;
+        outGuide.textContent = rec.guideLabel;
+
+        if (warn) {
+          outWarn.textContent = warn;
+          outWarn.style.display = 'block';
+        } else {
+          outWarn.style.display = 'none';
+        }
+      }
+
+      [kwEl, kwhEl, voltEl, coolEl].forEach(function (el) {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>

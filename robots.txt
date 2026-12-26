@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://solidess.github.io/sitemap.xml
